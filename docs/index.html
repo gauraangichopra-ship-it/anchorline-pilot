@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anchorline Capital · News-Driven Pilot</title>
+<style>
+  :root{--ink:#14213d;--mute:#5c6b80;--line:#e3e8ef;--bg:#f7f9fc;--up:#0a7f4f;--down:#b42318;--acc:#1d4ed8}
+  *{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
+  header{background:var(--ink);color:#fff;padding:18px 24px}header h1{margin:0;font-size:20px}header p{margin:2px 0 0;opacity:.75;font-size:13px}
+  nav{display:flex;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line)}
+  nav button{border:0;background:none;padding:12px 14px;font:inherit;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent}
+  nav button[aria-selected=true]{color:var(--ink);border-color:var(--acc);font-weight:600}
+  main{max-width:1150px;margin:0 auto;padding:20px 24px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+  .tile{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}.tile b{display:block;font-size:22px}.tile span{color:var(--mute);font-size:13px}
+  section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}h2{font-size:16px;margin:0 0 10px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:500}
+  .up{color:var(--up)}.down{color:var(--down)}.mute{color:var(--mute)}.pill{font-size:12px;padding:1px 8px;border-radius:99px;background:#eef2f7}
+  details summary{cursor:pointer}details div{padding:8px 0 4px;color:var(--mute)}a{color:var(--acc)}
+  svg{width:100%;height:200px}.big{font-size:42px;font-weight:700;margin:0}
+  select{font:inherit;padding:6px}footer{text-align:center;color:var(--mute);font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header><h1>Anchorline Capital · News-Driven Pilot</h1><p id="sub">Paper trading only · no real money · 14–18 Dec 2026</p></header>
+<nav role="tablist">
+  <button role="tab" data-v="karthik">Karthik · full picture</button>
+  <button role="tab" data-v="family">Family view</button>
+  <button role="tab" data-v="anand">Mr Anand · summary</button>
+</nav>
+<main id="app"><p class="mute">Loading…</p></main>
+<footer>A learning exercise. Nothing here is investment advice.</footer>
+<script>
+const $ = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content; };
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const href = (u) => /^https?:\/\//.test(u || '') ? esc(u) : '#';
+const usd = (n, d=0) => (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString(undefined, {minimumFractionDigits:d, maximumFractionDigits:d});
+const pct = (n) => (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
+const cls = (n) => n > 0 ? 'up' : n < 0 ? 'down' : '';
+let D;
+
+function chart(points, scale=1) {
+  if (!points.length) return '<p class="mute">No history yet.</p>';
+  const v = points.map(p => p[1] * scale), lo = Math.min(...v), hi = Math.max(...v), r = hi - lo || 1;
+  const pts = v.map((y, i) => `${(i / Math.max(1, v.length - 1)) * 1000},${190 - ((y - lo) / r) * 170}`).join(' ');
+  return `<svg viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="Portfolio value over time">
+    <polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${pts}"/></svg>
+    <p class="mute" style="margin:0;font-size:12px">Low ${usd(lo)} · High ${usd(hi)}</p>`;
+}
+
+function stats() {
+  const closed = D.trades.filter(t => t.status === 'closed');
+  const wins = closed.filter(t => t.pnl > 0).length;
+  const realized = closed.reduce((s, t) => s + t.pnl, 0);
+  const cost = Object.values(D.costs).reduce((s, c) => s + c, 0);
+  return {closed, wins, realized, cost, ret: (D.equity / D.start_equity - 1) * 100};
+}
+
+function karthik() {
+  const s = stats();
+  const trades = [...D.trades].reverse().map(t => `<tr>
+    <td>${esc(t.id)}<br><span class="pill">${esc(t.status)}</span></td>
+    <td><b>${esc(t.symbol)}</b> ×${t.qty}<br><span class="mute">${t.entry_price ? usd(t.entry_price, 2) : '~' + usd(t.ref_price, 2)}${t.exit_price ? ' → ' + usd(t.exit_price, 2) : ''}</span></td>
+    <td><a href="${href(t.news.url)}" target="_blank" rel="noopener">${esc(t.news.headline)}</a><br><span class="mute">${esc(t.news.source)} · ${esc(t.news.created_at).slice(0,16)}</span>
+      <details><summary>Reason & checks</summary><div><b>Why:</b> ${esc(t.thesis)}<br><b>Wrong if:</b> ${esc(t.falsifier)}<br>
+      Event ${esc(t.event_type)} · conviction ${t.conviction} · score ${t.score} · rules v${t.rules_version}<br>
+      ${Object.entries(t.checks).map(([k, [ok, d]]) => `${ok ? '✅' : '❌'} ${esc(k)}: ${esc(d)}`).join('<br>')}</div></details></td>
+    <td class="${cls(t.pnl)}">${t.pnl != null ? usd(t.pnl, 2) + '<br>' + pct(t.pnl_pct) : '—'}<br><span class="mute">${esc(t.exit_reason || '')}</span></td></tr>`).join('');
+  const rejects = [...D.rejects].reverse().slice(0, 15).map(r => `<tr><td>${esc(r.at).slice(0,16)}</td><td>${esc(r.symbol)}</td>
+    <td>${r.news ? `<a href="${href(r.news.url)}" target="_blank" rel="noopener">${esc(r.news.headline)}</a>` : '—'}</td><td>${esc(r.failed.join(', '))}</td></tr>`).join('');
+  const trust = Object.entries(D.trust).map(([k, [w, l, t]]) => `<tr><td>${esc(k)}</td><td>${w}</td><td>${l}</td><td>${t}</td></tr>`).join('');
+  const costs = Object.entries(D.costs).map(([d, c]) => `<tr><td>${d}</td><td>${usd(c, 2)}</td></tr>`).join('');
+  const rulesH = D.rules_history.map(h => `<tr><td>v${h.version}</td><td>${esc(h.at).slice(0,16)}</td><td>${esc(h.subject)}</td><td>${esc(JSON.stringify(h.applied))}</td></tr>`).join('');
+  const inbox = [...D.inbox].reverse().map(m => `<tr><td>${esc(m.at).slice(0,16)}</td><td>${esc(m.from)}</td><td>${esc(m.subject)}</td><td>${esc(m.action)}</td></tr>`).join('');
+  return `<div class="tiles">
+    <div class="tile"><span>Portfolio</span><b>${usd(D.equity)}</b><span class="${cls(s.ret)}">${pct(s.ret)}</span></div>
+    <div class="tile"><span>Cash</span><b>${usd(D.cash)}</b><span>${(D.cash / D.equity * 100).toFixed(0)}% of portfolio</span></div>
+    <div class="tile"><span>Completed trades</span><b>${s.closed.length} / 20</b><span>${s.wins} winners</span></div>
+    <div class="tile"><span>Realized P&L</span><b class="${cls(s.realized)}">${usd(s.realized, 0)}</b><span>${D.positions.length} open positions</span></div>
+    <div class="tile"><span>AI running cost</span><b>${usd(s.cost, 2)}</b><span>total so far</span></div>
+    <div class="tile"><span>Rules in force</span><b>v${D.rules.version}</b><span>${esc(D.rules.changed_by)}</span></div></div>
+  <section><h2>Portfolio value</h2>${chart(D.history)}</section>
+  <section><h2>Every trade, with the news behind it</h2><table><tr><th>Trade</th><th>Stock</th><th>News & reason</th><th>Result</th></tr>${trades || '<tr><td colspan=4 class=mute>No trades yet.</td></tr>'}</table></section>
+  <section><h2>Ideas rejected by the rules (latest 15)</h2><table><tr><th>When</th><th>Stock</th><th>News</th><th>Failed checks</th></tr>${rejects || '<tr><td colspan=4 class=mute>None.</td></tr>'}</table></section>
+  <section><h2>Source trust (learned from closed trades)</h2><table><tr><th>Source / event type</th><th>Wins</th><th>Losses</th><th>Trust</th></tr>${trust || '<tr><td colspan=4 class=mute>No closed trades yet — every source starts at 0.5.</td></tr>'}</table></section>
+  <section><h2>Daily running cost</h2><table><tr><th>Day</th><th>AI cost</th></tr>${costs || '<tr><td colspan=2 class=mute>None yet.</td></tr>'}</table></section>
+  <section><h2>Rule changes from email</h2><table><tr><th>Version</th><th>When</th><th>Email</th><th>Changed</th></tr>${rulesH || '<tr><td colspan=4 class=mute>Still on the original rules.</td></tr>'}</table>
+    <details><summary>Rules in force now</summary><div><pre>${esc(JSON.stringify(D.rules, null, 2))}</pre></div></details></section>
+  <section><h2>Inbox log</h2><table><tr><th>When</th><th>From</th><th>Subject</th><th>What the system did</th></tr>${inbox || '<tr><td colspan=4 class=mute>No email yet.</td></tr>'}</table></section>`;
+}
+
+function family() {
+  const fams = D.families.families, id = new URLSearchParams(location.search).get('f') || fams[0].id;
+  const f = fams.find(x => x.id === id) || fams[0], s = stats();
+  const val = D.equity * f.share, start = D.start_equity * f.share;
+  const pos = D.positions.map(p => `<tr><td>${esc(p.symbol)}</td><td>${usd(p.market_value * f.share, 0)}</td><td class="${cls(+p.unrealized_pl)}">${usd(p.unrealized_pl * f.share, 2)}</td></tr>`).join('');
+  return `<p><label>Family: <select onchange="location.search='?view=family&f='+this.value">${fams.map(x => `<option value="${x.id}" ${x.id === f.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+    <span class="mute"> · your share of the pilot: ${(f.share * 100).toFixed(2)}%</span></p>
+  <div class="tiles"><div class="tile"><span>Your share today</span><b>${usd(val)}</b><span class="${cls(s.ret)}">${pct(s.ret)} since 14 Dec</span></div>
+    <div class="tile"><span>Started with</span><b>${usd(start)}</b><span>practice money</span></div>
+    <div class="tile"><span>Gain / loss</span><b class="${cls(val - start)}">${usd(val - start, 2)}</b><span>${s.closed.length} trades completed</span></div></div>
+  <section><h2>Your share over time</h2>${chart(D.history, f.share)}</section>
+  <section><h2>What your share holds now</h2><table><tr><th>Stock</th><th>Your value</th><th>Unrealized</th></tr>${pos || '<tr><td colspan=3 class=mute>All in cash right now.</td></tr>'}</table></section>
+  <p class="mute">Every position is opened because of a specific news event, held at most 3 trading days, and never more than ${D.rules.max_position_pct}% of the portfolio.</p>`;
+}
+
+function anand() {
+  const s = stats();
+  const best = [...s.closed].sort((a, b) => b.pnl - a.pnl)[0], worst = [...s.closed].sort((a, b) => a.pnl - b.pnl)[0];
+  return `<section style="text-align:center"><p class="mute">Portfolio value</p><p class="big">${usd(D.equity)}</p>
+    <p class="${cls(s.ret)}" style="font-size:20px;margin:0">${pct(s.ret)} since the pilot began</p></section>
+  <div class="tiles"><div class="tile"><span>Trades completed</span><b>${s.closed.length}</b><span>${s.closed.length ? Math.round(s.wins / s.closed.length * 100) : 0}% made money</span></div>
+    <div class="tile"><span>Best trade</span><b class="up">${best ? esc(best.symbol) + ' ' + usd(best.pnl) : '—'}</b></div>
+    <div class="tile"><span>Worst trade</span><b class="down">${worst ? esc(worst.symbol) + ' ' + usd(worst.pnl) : '—'}</b></div>
+    <div class="tile"><span>Cost to run</span><b>${usd(s.cost, 2)}</b><span>AI calls, whole pilot</span></div></div>
+  <section><h2>Portfolio over time</h2>${chart(D.history)}</section>`;
+}
+
+function render() {
+  const v = new URLSearchParams(location.search).get('view') || 'karthik';
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
+  const app = document.getElementById('app');
+  app.replaceChildren($({karthik, family, anand}[v]()));
+  document.getElementById('sub').textContent = `Paper trading only · no real money · updated ${new Date(D.generated_at).toLocaleString()}`;
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { history.pushState(null, '', '?view=' + b.dataset.v); render(); });
+onpopstate = render;
+fetch('data.json?' + Date.now()).then(r => r.json()).then(d => { D = d; render(); })
+  .catch(() => document.getElementById('app').innerHTML = '<p class="mute">No data yet: the first scheduled run will publish it.</p>');
+</script>
+</body>
+</html>
