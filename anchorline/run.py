@@ -108,6 +108,9 @@ def trade(led, rules, dry=False, queue=False):
     if not dry and not queue and not clk["is_open"] or rules["trading_paused"] or not rules["pilot_start"] <= today <= rules["pilot_end"]:
         led["runs"][-1]["note"] = "skipped trading: market closed, paused, or outside pilot window"
         return
+    if last_call(rules):
+        led["runs"][-1]["note"] = "final day: no new trades in the last 45 min, so every position is sold before the close"
+        return
     acct = broker.account()
     equity, cash = float(acct["equity"]), float(acct["cash"])
     held = set(broker.positions()) | {t["symbol"] for t in led["trades"] if t["status"] in ("open", "closing")}
@@ -160,11 +163,16 @@ def trade(led, rules, dry=False, queue=False):
 
 
 # ---------- exits: 3-trading-day limit, pilot end, and the 10% cap after price drift ----------
+def last_call(rules):
+    """From 14:15 ET on the last day: stop buying and sell everything (45 min of 30-minute runs before the close)."""
+    return today > rules["pilot_end"] or (today == rules["pilot_end"] and now.hour * 60 + now.minute >= 19 * 60 + 15)  # UTC, EST in Dec
+
+
 def exits(led, rules):
     if not broker.clock()["is_open"]:
         return
     days = broker.calendar((now - timedelta(days=14)).date().isoformat(), today)
-    final = today >= rules["pilot_end"]
+    final = last_call(rules)
     for t in led["trades"]:
         if t["status"] != "open" or not t.get("entry_price"):
             continue
@@ -261,6 +269,7 @@ def main(mode):
         if mode == "premarket":
             report(led, rules)
         elif mode == "trade":
+            exits(led, rules)
             trade(led, rules)
         elif mode == "tradenow":
             trade(led, rules, queue=True)
@@ -270,6 +279,10 @@ def main(mode):
             trade(led, rules, dry=True)
         elif mode == "exits":
             exits(led, rules)
+        elif mode == "inbox" and broker.clock()["is_open"]:
+            # the 30-minute inbox run doubles as a trade pass in market hours: 3 days x 2 runs could never reach 20 trades
+            exits(led, rules)
+            trade(led, rules)
         led["runs"][-1]["ok"] = True
     except Exception:
         led["runs"][-1].update(ok=False, error=traceback.format_exc()[-800:])

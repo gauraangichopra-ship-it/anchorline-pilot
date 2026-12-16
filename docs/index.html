@@ -16,6 +16,7 @@
   section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}h2{font-size:16px;margin:0 0 10px}
   table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:500}
   .up{color:var(--up)}.down{color:var(--down)}.mute{color:var(--mute)}.pill{font-size:12px;padding:1px 8px;border-radius:99px;background:#eef2f7}
+  .health.ok{color:#7ee2a8;font-weight:600}.health.bad{color:#ffb4a8;font-weight:600}
   details summary{cursor:pointer}details div{padding:8px 0 4px;color:var(--mute)}a{color:var(--acc)}
   svg{width:100%;height:200px}.big{font-size:42px;font-weight:700;margin:0}
   select{font:inherit;padding:6px}footer{text-align:center;color:var(--mute);font-size:12px;padding:20px}
@@ -121,12 +122,17 @@ function render() {
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
   const app = document.getElementById('app');
   app.replaceChildren($({karthik, family, anand}[v]()));
-  document.getElementById('sub').textContent = `Paper trading only · no real money · updated ${new Date(D.generated_at).toLocaleString()}`;
+  const last = D.runs[D.runs.length - 1] || {}, mins = Math.round((Date.now() - new Date(D.generated_at)) / 60000);
+  // The bot runs every 30 min; over 75 min of silence or a failed last run means someone should look.
+  const ok = last.ok !== false && mins <= 75;
+  document.getElementById('sub').innerHTML = `<span class="health ${ok ? 'ok' : 'bad'}">● ${ok ? 'Bot running' : 'Bot needs attention'}</span> · last run ${mins < 60 ? mins + ' min' : Math.round(mins / 60) + ' h'} ago (${esc(last.mode || '?')}${last.ok === false ? ', failed' : ''}) · paper trading only, no real money`;
 }
+setInterval(() => fetch(SRC + Date.now()).then(r => r.json()).then(d => { D = d; render(); }).catch(() => {}), 300000);  // live refresh
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => { history.pushState(null, '', '?view=' + b.dataset.v); render(); });
 onpopstate = render;
 // Read the bot's latest numbers straight from the repo, so any host (Vercel, Pages) stays live without redeploying.
-fetch('https://raw.githubusercontent.com/gauraangichopra-ship-it/anchorline-pilot/main/docs/data.json?' + Date.now()).then(r => r.json()).then(d => { D = d; render(); })
+const SRC = 'https://raw.githubusercontent.com/gauraangichopra-ship-it/anchorline-pilot/main/docs/data.json?';
+fetch(SRC + Date.now()).then(r => r.json()).then(d => { D = d; render(); })
   .catch(() => document.getElementById('app').innerHTML = '<p class="mute">No data yet: the first scheduled run will publish it.</p>');
 </script>
 </body>
