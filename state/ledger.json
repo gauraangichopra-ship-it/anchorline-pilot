@@ -147,6 +147,11 @@
    "mode": "tradenow",
    "note": "Technology and semiconductor sentiment remain key market drivers, highlighted by Marvell raising long-term revenue targets on AI infrastructure demand. Most other news items were routine corporate filings, insider Form 144 sales, or low-impact small-cap contract/MoU announcements.",
    "ok": true
+  },
+  {
+   "at": "2026-12-16T07:14:58.514208+00:00",
+   "mode": "testreport",
+   "ok": true
   }
  ],
  "last_report_at": null
