@@ -101,10 +101,11 @@ def inbox(led, rules):
 
 
 # ---------- trade: news -> Gemini proposals -> deterministic gate -> bracket orders ----------
-def trade(led, rules, dry=False):
+def trade(led, rules, dry=False, queue=False):
     """dry=True: real news, real Gemini, real checks, but no orders and nothing saved (for testing while closed)."""
     clk = broker.clock()
-    if not dry and not clk["is_open"] or rules["trading_paused"] or not rules["pilot_start"] <= today <= rules["pilot_end"]:
+    # queue=True (manual live test): place real paper orders while closed; Alpaca fills them at the next open.
+    if not dry and not queue and not clk["is_open"] or rules["trading_paused"] or not rules["pilot_start"] <= today <= rules["pilot_end"]:
         led["runs"][-1]["note"] = "skipped trading: market closed, paused, or outside pilot window"
         return
     acct = broker.account()
@@ -182,7 +183,7 @@ def exits(led, rules):
 
 
 # ---------- report: the evening email to Karthik ----------
-def report(led, rules):
+def report(led, rules, to=None):
     since = led["last_report_at"] or "1970"
     acct = broker.account()
     eq, cash = float(acct["equity"]), float(acct["cash"])
@@ -218,7 +219,9 @@ def report(led, rules):
         L.append(f"\nIgnored {len(ignored)} email(s) not verifiably from you.")
     yday = sorted(led["costs"])[-1] if led["costs"] else None
     L += ["", f"Running cost: ${led['costs'].get(yday, 0):.2f} in AI calls on {yday}." if yday else "Running cost: $0.00",
-          "Dashboard and every trade's receipt: see the pilot dashboard link.", "", "This is a learning exercise, not investment advice."]
+          "Dashboard and every trade's receipt: https://anchorline-pilot-pink.vercel.app", "", "This is a learning exercise, not investment advice."]
+    if to:  # test copy: leave last_report_at alone so the real report still covers everything
+        return mail.send(f"[TEST] Anchorline pilot daily report - {today}", "\n".join(L), to=to)
     mail.send(f"Anchorline pilot daily report - {today}", "\n".join(L))
     led["last_report_at"] = now.isoformat()
 
@@ -259,6 +262,10 @@ def main(mode):
             report(led, rules)
         elif mode == "trade":
             trade(led, rules)
+        elif mode == "tradenow":
+            trade(led, rules, queue=True)
+        elif mode == "testreport":
+            report(led, rules, to=mail.USER)
         elif mode == "dryrun":
             trade(led, rules, dry=True)
         elif mode == "exits":
