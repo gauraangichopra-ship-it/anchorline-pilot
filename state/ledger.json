@@ -152,6 +152,11 @@
    "at": "2026-12-16T07:14:58.514208+00:00",
    "mode": "testreport",
    "ok": true
+  },
+  {
+   "at": "2026-12-16T07:19:51.027012+00:00",
+   "mode": "inbox",
+   "ok": true
   }
  ],
  "last_report_at": null
