@@ -169,6 +169,11 @@
    "mode": "trade",
    "note": "skipped trading: market closed, paused, or outside pilot window",
    "ok": true
+  },
+  {
+   "at": "2026-12-16T09:16:03.092685+00:00",
+   "mode": "exits",
+   "ok": true
   }
  ],
  "last_report_at": null
