@@ -101,9 +101,10 @@ def inbox(led, rules):
 
 
 # ---------- trade: news -> Gemini proposals -> deterministic gate -> bracket orders ----------
-def trade(led, rules):
+def trade(led, rules, dry=False):
+    """dry=True: real news, real Gemini, real checks, but no orders and nothing saved (for testing while closed)."""
     clk = broker.clock()
-    if not clk["is_open"] or rules["trading_paused"] or not rules["pilot_start"] <= today <= rules["pilot_end"]:
+    if not dry and not clk["is_open"] or rules["trading_paused"] or not rules["pilot_start"] <= today <= rules["pilot_end"]:
         led["runs"][-1]["note"] = "skipped trading: market closed, paused, or outside pilot window"
         return
     acct = broker.account()
@@ -119,7 +120,9 @@ def trade(led, rules):
     out, cost = brain.propose(feed[:40], rules, held, led["trust"])
     add_cost(led, cost)
     led["runs"][-1]["note"] = out["market_note"]
-    led["used_news"] += list(by_id)
+    if not dry:
+        led["used_news"] += list(by_id)
+    print(f"{len(feed)} news items -> {len(out['candidates'])} ideas. Note: {out['market_note']}")
     opened_today = sum(t["opened_at"][:10] == today and t["status"] != "cancelled" for t in led["trades"])
     for c in sorted(out["candidates"], key=lambda c: -c["conviction"]):
         sym, n = c["symbol"].upper(), by_id.get(c["news_id"])
@@ -132,6 +135,12 @@ def trade(led, rules):
         ctx = {"market_open": True, "today": today, "now": now, "trust": risk.trust(led["trust"], key),
                "tradable": ok_asset, "held": held, "opened_today": opened_today, "price": px, "equity": equity, "cash": cash}
         passed, checks, qty, score = risk.gate(c, n, ctx, rules)
+        if dry:
+            print(f"\n{sym} {c['event_type']} conviction={c['conviction']} score={score} -> {'WOULD BUY ' + str(qty) if passed else 'REJECT'}")
+            print(f"  news: {n['headline'] if n else '?'} | {n['url'] if n else ''}\n  why: {c['thesis']}")
+            for k, (ok, d) in checks.items():
+                print(f"  {'ok ' if ok else 'NO '} {k}: {d}")
+            continue
         rec = {"symbol": sym, "news": {k: str(v) for k, v in n.items()} if n else None, "event_type": c["event_type"],
                "conviction": c["conviction"], "score": score, "thesis": c["thesis"], "falsifier": c["what_would_prove_wrong"],
                "trust_key": key, "rules_version": rules["version"], "checks": {k: [ok, d] for k, (ok, d) in checks.items()}}
@@ -250,6 +259,8 @@ def main(mode):
             report(led, rules)
         elif mode == "trade":
             trade(led, rules)
+        elif mode == "dryrun":
+            trade(led, rules, dry=True)
         elif mode == "exits":
             exits(led, rules)
         led["runs"][-1]["ok"] = True
