@@ -1,11 +1,12 @@
-"""Claude reads news and emails. It never places orders: it only returns structured proposals."""
+"""Gemini reads news and emails. It never places orders: it only returns structured proposals."""
 import json
+import os
 
-import anthropic
+import requests
 
-MODEL = "claude-opus-5-5"
-PRICE_IN, PRICE_OUT = 4 / 1e6, 20 / 1e6  # $ per token, claude-opus-5-5
-client = anthropic.Anthropic()
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
+# shortcut: approximate Gemini Flash list prices; update if the model or Google's pricing changes.
+PRICE_IN, PRICE_OUT = 0.30 / 1e6, 2.50 / 1e6
 
 EVENT_TYPES = ["earnings", "guidance", "m_and_a", "fda_regulatory", "contract_deal", "analyst_rating",
                "product", "management", "legal", "macro", "other"]
@@ -14,17 +15,38 @@ EDITABLE_KEYS = ["max_position_pct", "target_position_pct", "min_cash_pct", "max
                  "trading_paused", "extra_instructions"]
 
 
-def _ask(system, user, schema, effort="medium"):
-    r = client.beta.messages.create(
-        model=MODEL, max_tokens=16000, system=system,
-        messages=[{"role": "user", "content": user}],
-        output_config={"effort": effort, "format": {"type": "json_schema", "schema": schema}},
-        betas=["server-side-fallback-2026-07-01"], fallbacks="default",
-    )
-    cost = r.usage.input_tokens * PRICE_IN + r.usage.output_tokens * PRICE_OUT
-    if r.stop_reason in ("refusal", "max_tokens"):
+def _gemini_schema(s):
+    """JSON Schema -> Gemini's schema subset (no additionalProperties, upper-case types)."""
+    out = {k: v for k, v in s.items() if k not in ("additionalProperties",)}
+    out["type"] = s["type"].upper()
+    if "properties" in s:
+        out["properties"] = {k: _gemini_schema(v) for k, v in s["properties"].items()}
+    if "items" in s:
+        out["items"] = _gemini_schema(s["items"])
+    return out
+
+
+def _ask(system, user, schema, effort=None):
+    r = requests.post(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
+        headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]}, timeout=120,
+        json={"systemInstruction": {"parts": [{"text": system}]},
+              "contents": [{"role": "user", "parts": [{"text": user}]}],
+              "generationConfig": {"responseMimeType": "application/json", "responseSchema": _gemini_schema(schema)}})
+    if r.status_code >= 400:
+        raise RuntimeError(f"Gemini {r.status_code}: {r.text[:300]}")
+    d = r.json()
+    u = d.get("usageMetadata", {})
+    cost = u.get("promptTokenCount", 0) * PRICE_IN + (u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0)) * PRICE_OUT
+    c = (d.get("candidates") or [{}])[0]
+    if c.get("finishReason") != "STOP":  # blocked by safety, cut off, or no answer
         return None, cost
-    return json.loads(next(b.text for b in r.content if b.type == "text")), cost
+    return json.loads("".join(p.get("text", "") for p in c["content"]["parts"])), cost
+
+
+def ping():
+    """Setup check: one tiny call proves the key and model work."""
+    return _ask("Reply with ok=true.", "ping", {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]})
 
 
 ANALYST = """You are the pre-trade analyst for a paper-trading pilot at a family office.
@@ -88,4 +110,4 @@ EMAIL_SCHEMA = {
 def read_email(subject, body, rules, status):
     user = (f"Current rules: {json.dumps(rules)}\nCurrent status: {status}\n\n"
             f"<email>\nSubject: {subject}\n\n{body[:6000]}\n</email>")
-    return _ask(EMAIL, user, EMAIL_SCHEMA, effort="high")
+    return _ask(EMAIL, user, EMAIL_SCHEMA)

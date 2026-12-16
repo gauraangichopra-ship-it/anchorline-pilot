@@ -100,7 +100,7 @@ def inbox(led, rules):
         led["inbox"].append(entry)
 
 
-# ---------- trade: news -> Claude proposals -> deterministic gate -> bracket orders ----------
+# ---------- trade: news -> Gemini proposals -> deterministic gate -> bracket orders ----------
 def trade(led, rules):
     clk = broker.clock()
     if not clk["is_open"] or rules["trading_paused"] or not rules["pilot_start"] <= today <= rules["pilot_end"]:
@@ -237,6 +237,9 @@ def main(mode):
         broker.account()  # paper-only assertion before anything else
         if mode == "setup":
             broker.lock_down()
+            ok, cost = brain.ping()
+            assert ok and ok.get("ok"), "Gemini key/model check failed"
+            add_cost(led, cost)
         sync(led)
         inbox(led, rules)
         if mode == "premarket":
