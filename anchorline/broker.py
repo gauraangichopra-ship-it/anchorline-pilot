@@ -81,7 +81,7 @@ def sell_qty(sym, qty):
 
 
 def history():
-    return get("/v2/account/portfolio/history", period="1M", timeframe="1H", extended_hours="false")
+    return get("/v2/account/portfolio/history", period="1W", timeframe="1H", extended_hours="false")
 
 
 def news(start_iso, limit=50):

@@ -217,8 +217,12 @@ def report(led, rules):
 # ---------- export for the dashboard ----------
 def export(led, rules):
     acct = broker.account()
-    h = broker.history()
-    pts = [[ts, v] for ts, v in zip(h["timestamp"], h["equity"]) if v]
+    try:
+        h = broker.history()
+        pts = [[ts, v] for ts, v in zip(h["timestamp"] or [], h["equity"] or []) if v]
+    except RuntimeError:
+        traceback.print_exc()
+        pts = []  # chart is optional; trades and P&L still publish
     EXPORT.parent.mkdir(exist_ok=True)
     EXPORT.write_text(json.dumps({
         "generated_at": now.isoformat(), "start_equity": START_EQUITY,
