@@ -157,6 +157,12 @@
    "at": "2026-12-16T07:19:51.027012+00:00",
    "mode": "inbox",
    "ok": true
+  },
+  {
+   "at": "2026-12-16T07:28:55.977738+00:00",
+   "mode": "dryrun",
+   "note": "no fresh single-company news",
+   "ok": true
   }
  ],
  "last_report_at": null
