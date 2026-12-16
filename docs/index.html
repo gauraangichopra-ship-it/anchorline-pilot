@@ -125,7 +125,8 @@ function render() {
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => { history.pushState(null, '', '?view=' + b.dataset.v); render(); });
 onpopstate = render;
-fetch('data.json?' + Date.now()).then(r => r.json()).then(d => { D = d; render(); })
+// Read the bot's latest numbers straight from the repo, so any host (Vercel, Pages) stays live without redeploying.
+fetch('https://raw.githubusercontent.com/gauraangichopra-ship-it/anchorline-pilot/main/docs/data.json?' + Date.now()).then(r => r.json()).then(d => { D = d; render(); })
   .catch(() => document.getElementById('app').innerHTML = '<p class="mute">No data yet: the first scheduled run will publish it.</p>');
 </script>
 </body>
