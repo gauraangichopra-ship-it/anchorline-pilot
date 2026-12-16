@@ -261,7 +261,7 @@ def main(mode):
         try:
             export(led, rules)
         except Exception:
-            pass
+            traceback.print_exc()  # dashboard export failing must not hide the real error
 
 
 if __name__ == "__main__":

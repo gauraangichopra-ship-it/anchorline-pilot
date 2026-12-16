@@ -7,8 +7,8 @@ import smtplib
 from email.message import EmailMessage
 from email.utils import parseaddr
 
-USER = os.environ.get("MAIL_USER", "")
-PASSWORD = os.environ.get("MAIL_APP_PASSWORD", "")
+USER = os.environ.get("MAIL_USER", "").strip()
+PASSWORD = os.environ.get("MAIL_APP_PASSWORD", "").replace(" ", "").strip()  # Google shows it with spaces
 KARTHIK = os.environ.get("KARTHIK_EMAIL", "squad_1@pg27.mesaschool.co").lower()
 
 

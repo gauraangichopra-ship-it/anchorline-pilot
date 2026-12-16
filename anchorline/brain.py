@@ -29,7 +29,7 @@ def _gemini_schema(s):
 def _ask(system, user, schema, effort=None):
     r = requests.post(
         f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
-        headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]}, timeout=120,
+        headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"].strip()}, timeout=120,
         json={"systemInstruction": {"parts": [{"text": system}]},
               "contents": [{"role": "user", "parts": [{"text": user}]}],
               "generationConfig": {"responseMimeType": "application/json", "responseSchema": _gemini_schema(schema)}})

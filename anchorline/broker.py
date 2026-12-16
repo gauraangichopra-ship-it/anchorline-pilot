@@ -6,7 +6,7 @@ import requests
 
 PAPER = "https://paper-api.alpaca.markets"
 DATA = "https://data.alpaca.markets"
-H = {"APCA-API-KEY-ID": os.environ.get("ALPACA_KEY", ""), "APCA-API-SECRET-KEY": os.environ.get("ALPACA_SECRET", "")}
+H = {"APCA-API-KEY-ID": os.environ.get("ALPACA_KEY", "").strip(), "APCA-API-SECRET-KEY": os.environ.get("ALPACA_SECRET", "").strip()}
 
 
 def _req(method, base, path, **kw):
