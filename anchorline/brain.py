@@ -1,10 +1,12 @@
 """Gemini reads news and emails. It never places orders: it only returns structured proposals."""
 import json
 import os
+import time
 
 import requests
 
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
+FALLBACK = "gemini-flash-lite-latest"
 # shortcut: approximate Gemini Flash list prices; update if the model or Google's pricing changes.
 PRICE_IN, PRICE_OUT = 0.30 / 1e6, 2.50 / 1e6
 
@@ -27,12 +29,22 @@ def _gemini_schema(s):
 
 
 def _ask(system, user, schema, effort=None):
-    r = requests.post(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
-        headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"].strip()}, timeout=120,
-        json={"systemInstruction": {"parts": [{"text": system}]},
-              "contents": [{"role": "user", "parts": [{"text": user}]}],
-              "generationConfig": {"responseMimeType": "application/json", "responseSchema": _gemini_schema(schema)}})
+    body = {"systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user", "parts": [{"text": user}]}],
+            "generationConfig": {"responseMimeType": "application/json", "responseSchema": _gemini_schema(schema)}}
+    # Nobody is awake to retry by hand: ride out Google's overload errors, then fall back to the lite model.
+    for model, wait in ((MODEL, 0), (MODEL, 10), (MODEL, 30), (FALLBACK, 5)):
+        time.sleep(wait)
+        try:
+            r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                              headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"].strip()}, timeout=60, json=body)
+        except requests.RequestException as e:
+            r = e  # timeout or dropped connection: treat like an overload and try again
+            continue
+        if r.status_code not in (429, 500, 502, 503, 504):
+            break
+    if isinstance(r, Exception):
+        raise RuntimeError(f"Gemini unreachable: {r}")
     if r.status_code >= 400:
         raise RuntimeError(f"Gemini {r.status_code}: {r.text[:300]}")
     d = r.json()
