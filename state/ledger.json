@@ -1,0 +1,18 @@
+{
+ "trades": [],
+ "rejects": [],
+ "trust": {},
+ "costs": {},
+ "rules_history": [],
+ "inbox": [],
+ "used_news": [],
+ "runs": [
+  {
+   "at": "2026-12-16T06:32:04.508014+00:00",
+   "mode": "setup",
+   "ok": false,
+   "error": "ne-pilot/anchorline/brain.py\", line 49, in ping\n    return _ask(\"Reply with ok=true.\", \"ping\", {\"type\": \"object\", \"properties\": {\"ok\": {\"type\": \"boolean\"}}, \"required\": [\"ok\"]})\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/anchorline-pilot/anchorline-pilot/anchorline/brain.py\", line 37, in _ask\n    raise RuntimeError(f\"Gemini {r.status_code}: {r.text[:300]}\")\nRuntimeError: Gemini 400: {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"status\": \"INVALID_ARGUMENT\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n        \"reason\": \"API_KEY_INVALID\",\n        \"domain\": \"googleapis.com\",\n        \"\n"
+  }
+ ],
+ "last_report_at": null
+}
