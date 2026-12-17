@@ -69,6 +69,70 @@
    "closed_at": "2026-12-17T18:50:29.937799+00:00",
    "pnl": 418.29,
    "pnl_pct": 5.07
+  },
+  {
+   "symbol": "MRK",
+   "news": {
+    "id": "146917777",
+    "headline": "Merck and Moderna Report Positive Interim Results for Phase 2 INTerpath-005 Study",
+    "summary": "Merck and Moderna announced that their Phase 2 INTerpath-005 study met its prespecified interim efficacy threshold for disease-free survival in patients with high-risk muscle-invasive urothelial cancer.",
+    "url": "https://www.globenewswire.com/news-release/2026/12/17/3423650/0/en/fda-strategy-new-patent-protection-and-bladder-cancer-data-put-these-biotechs-in-focus.html",
+    "source": "fiscal.ai",
+    "author": "",
+    "symbols": "['MRK']",
+    "created_at": "2026-12-17 20:01:47+00:00"
+   },
+   "event_type": "fda_regulatory",
+   "conviction": 0.75,
+   "score": 0.75,
+   "thesis": "Merck and Moderna announced positive interim results for their Phase 2 INTerpath-005 study in high-risk muscle-invasive urothelial cancer, meeting prespecified interim efficacy thresholds. This validation of their individualized neoantigen therapy platform provides a strong near-term catalyst for MRK.",
+   "falsifier": "Broader market downturn or sudden negative safety updates regarding the trial.",
+   "trust_key": "fiscal.ai/fda_regulatory",
+   "rules_version": 1,
+   "checks": {
+    "1_market_open": [
+     true,
+     "market open"
+    ],
+    "2_pilot_active": [
+     true,
+     "in window"
+    ],
+    "3_news_provenance": [
+     true,
+     "MRK in story symbols=True, url=True, age=1.0h"
+    ],
+    "4_written_reason": [
+     true,
+     "thesis + falsifier written"
+    ],
+    "5_conviction": [
+     true,
+     "score 0.75 vs min 0.65"
+    ],
+    "6_eligible": [
+     true,
+     "tradable=True, held=False, blocked=False"
+    ],
+    "7_daily_limit": [
+     true,
+     "0 of 10 today"
+    ],
+    "8_position_cap": [
+     true,
+     "36 sh = $4,966 (4.9% of equity)"
+    ],
+    "9_cash_floor": [
+     true,
+     "cash after $95,452"
+    ]
+   },
+   "id": "AL-2026-12-17-002",
+   "qty": 36,
+   "ref_price": 137.945,
+   "entry_order_id": "99fbc458-4caa-4512-913c-ef3772ca7526",
+   "status": "open",
+   "opened_at": "2026-12-17T20:59:13.266517+00:00"
   }
  ],
  "rejects": [],
@@ -80,7 +144,7 @@
  },
  "costs": {
   "2026-12-16": 0.0086,
-  "2026-12-17": 0.0053
+  "2026-12-17": 0.0065
  },
  "rules_history": [],
  "inbox": [],
@@ -234,7 +298,23 @@
   "146823201",
   "146823200",
   "146823199",
-  "146823198"
+  "146823198",
+  "146967820",
+  "146967819",
+  "146966201",
+  "146966200",
+  "146966199",
+  "146919392",
+  "146919391",
+  "146919390",
+  "146919389",
+  "146917778",
+  "146917777",
+  "146917776",
+  "146917775",
+  "146917774",
+  "146917773",
+  "146917772"
  ],
  "runs": [
   {
@@ -345,6 +425,12 @@
    "at": "2026-12-17T19:22:38.813919+00:00",
    "mode": "trade",
    "note": "no fresh single-company news",
+   "ok": true
+  },
+  {
+   "at": "2026-12-17T20:59:13.266517+00:00",
+   "mode": "trade",
+   "note": "Evaluated fresh company-specific news items including analyst updates, operational upgrades, and clinical trial results. The positive Phase 2 clinical trial update for Merck and Moderna stands out as a strong catalyst for a short-term long position.",
    "ok": true
   }
  ],
