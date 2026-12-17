@@ -61,13 +61,23 @@
    "qty": 52,
    "ref_price": 149.88,
    "entry_order_id": "c9f7a8d4-8aff-41b7-8cce-efbe2c007ed1",
-   "status": "open",
+   "status": "closed",
    "opened_at": "2026-12-16T07:13:46.565648+00:00",
-   "entry_price": 158.648269
+   "entry_price": 158.648269,
+   "exit_price": 166.692308,
+   "exit_reason": "take_profit",
+   "closed_at": "2026-12-17T18:50:29.937799+00:00",
+   "pnl": 418.29,
+   "pnl_pct": 5.07
   }
  ],
  "rejects": [],
- "trust": {},
+ "trust": {
+  "fiscal.ai/guidance": [
+   1,
+   0
+  ]
+ },
  "costs": {
   "2026-12-16": 0.0086
  },
@@ -268,7 +278,12 @@
    "at": "2026-12-17T14:11:36.514361+00:00",
    "mode": "inbox",
    "ok": true
+  },
+  {
+   "at": "2026-12-17T18:50:29.937799+00:00",
+   "mode": "premarket",
+   "ok": true
   }
  ],
- "last_report_at": "2026-12-16T22:03:40.304310+00:00"
+ "last_report_at": "2026-12-17T18:50:29.937799+00:00"
 }
