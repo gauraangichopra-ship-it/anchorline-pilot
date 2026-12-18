@@ -555,6 +555,12 @@
    "mode": "inbox",
    "note": "final day: no new trades in the last 45 min, so every position is sold before the close",
    "ok": true
+  },
+  {
+   "at": "2026-12-18T20:58:08.125912+00:00",
+   "mode": "trade",
+   "note": "final day: no new trades in the last 45 min, so every position is sold before the close",
+   "ok": true
   }
  ],
  "last_report_at": "2026-12-18T18:40:01.210198+00:00"
