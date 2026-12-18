@@ -131,11 +131,15 @@
    "qty": 36,
    "ref_price": 137.945,
    "entry_order_id": "99fbc458-4caa-4512-913c-ef3772ca7526",
-   "status": "closing",
+   "status": "closed",
    "opened_at": "2026-12-17T20:59:13.266517+00:00",
    "entry_price": 138.42,
    "exit_order_id": "4ddc4fc4-6764-4f64-bd83-f3a3e5c949ab",
-   "exit_reason": "pilot_end"
+   "exit_reason": "pilot_end",
+   "exit_price": 136.67,
+   "closed_at": "2026-12-18T20:24:58.815885+00:00",
+   "pnl": -63.0,
+   "pnl_pct": -1.26
   }
  ],
  "rejects": [],
@@ -143,6 +147,10 @@
   "fiscal.ai/guidance": [
    1,
    0
+  ],
+  "fiscal.ai/fda_regulatory": [
+   0,
+   1
   ]
  },
  "costs": {
@@ -539,6 +547,12 @@
   {
    "at": "2026-12-18T19:17:10.383750+00:00",
    "mode": "trade",
+   "note": "final day: no new trades in the last 45 min, so every position is sold before the close",
+   "ok": true
+  },
+  {
+   "at": "2026-12-18T20:24:58.815885+00:00",
+   "mode": "inbox",
    "note": "final day: no new trades in the last 45 min, so every position is sold before the close",
    "ok": true
   }
