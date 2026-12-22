@@ -680,6 +680,12 @@
    "at": "2026-12-22T20:14:12.869097+00:00",
    "mode": "premarket",
    "ok": true
+  },
+  {
+   "at": "2026-12-22T20:34:49.131848+00:00",
+   "mode": "trade",
+   "note": "skipped trading: market closed, paused, or outside pilot window",
+   "ok": true
   }
  ],
  "last_report_at": "2026-12-22T20:14:12.869097+00:00"
