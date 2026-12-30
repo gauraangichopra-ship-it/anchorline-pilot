@@ -962,6 +962,12 @@
    "at": "2026-12-30T08:30:32.825098+00:00",
    "mode": "inbox",
    "ok": true
+  },
+  {
+   "at": "2026-12-30T16:53:09.997641+00:00",
+   "mode": "inbox",
+   "note": "skipped trading: market closed, paused, or outside pilot window",
+   "ok": true
   }
  ],
  "last_report_at": "2026-12-29T21:04:18.966924+00:00"
